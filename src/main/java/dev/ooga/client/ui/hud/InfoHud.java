@@ -6,6 +6,7 @@ import dev.ooga.client.ui.OogaTheme;
 import dev.ooga.client.ui.render.OogaFonts;
 import dev.ooga.client.ui.render.OogaFonts.Weight;
 import dev.ooga.client.ui.render.Render2D;
+import dev.ooga.client.world.ServerStats;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
@@ -21,6 +22,7 @@ import java.util.List;
  */
 public class InfoHud extends HudElement {
 	private static final String[] COMPASS = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
+	private static final java.time.format.DateTimeFormatter CLOCK = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
 	private static final float LINE = 11f;
 	private static final float PAD = 5f;
 	private static final float LABEL_SCALE = 0.62f;
@@ -73,6 +75,16 @@ public class InfoHud extends HudElement {
 			PlayerInfo info = mc.getConnection().getPlayerInfo(player.getUUID());
 			if (info != null) lines.add(new Line("PING", info.getLatency() + " ms", null));
 		}
+		if (module.tps.get() && mc.getConnection() != null) {
+			double tps = ServerStats.tps();
+			double silent = ServerStats.secondsSinceUpdate();
+			// A server that has gone quiet for a few seconds is frozen, whatever the average says.
+			String extra = silent > 3 ? String.format("no response %.0fs", silent) : null;
+			if (tps >= 0) lines.add(new Line("TPS", String.format("%.1f", tps), extra));
+		}
+		if (module.clock.get()) lines.add(new Line("TIME", java.time.LocalTime.now().format(CLOCK), null));
+		if (module.session.get() && module.sessionTime() != null) lines.add(new Line("PLAY", module.sessionTime(), null));
+		if (module.server.get() && mc.getCurrentServer() != null) lines.add(new Line("IP", mc.getCurrentServer().ip, null));
 		return lines;
 	}
 

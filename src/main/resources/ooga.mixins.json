@@ -5,13 +5,16 @@
 	"client": [
 		"CameraAccessor",
 		"CameraMixin",
+		"ClientPacketListenerMixin",
 		"EntityGlowMixin",
 		"EntityMixin",
 		"GameRendererMixin",
 		"KeyboardHandlerMixin",
+		"KeyMappingAccessor",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
-		"OptionInstanceAccessor"
+		"OptionInstanceAccessor",
+		"StringDecomposerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
